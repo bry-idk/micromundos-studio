@@ -2,6 +2,8 @@
 
 Estudio creativo de **fondos procedurales dinámicos y tipografía GPU 3D** con estética **Cyan Blueprint**, impulsado por una arquitectura **motor dual** con **`vgpu` (WebGPU + WGSL tipado)** y fallback automático a **WebGL2 (GLSL ES 3.00)**.
 
+🚀 **Demo en vivo:** [https://bry-idk.github.io/micromundos-studio/](https://bry-idk.github.io/micromundos-studio/)
+
 ![Stack](https://img.shields.io/badge/Vite-6-00F0FF?style=flat-square&logo=vite&logoColor=030A0E)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-00B8D9?style=flat-square&logo=typescript&logoColor=030A0E)
 ![vgpu](https://img.shields.io/badge/vgpu-0.7.1%20WebGPU-5EEAD4?style=flat-square)
