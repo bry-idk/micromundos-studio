@@ -1,0 +1,92 @@
+/* =========================================================================
+   MICROMUNDOS STUDIO v3 — CYAN BLUEPRINT DESIGN TOKENS
+   ========================================================================= */
+:root {
+  /* Core Cyan Abyssal Surfaces */
+  --bg-void: #030A0E;
+  --bg-grid: rgba(0, 240, 255, 0.065);
+  --surface: #06131A;
+  --surface-alt: #0A1D27;
+  --surface-header: #0E2937;
+  --surface-input: #040F15;
+  --surface-hover: #133547;
+
+  /* Cyan Chrome & Borders */
+  --border-chrome: #184A5E;
+  --border-strong: #236B86;
+  --border-dashed: #174457;
+
+  /* Luminous Cyan Accents */
+  --primary: #00A8C6;
+  --primary-hover: #00CEE8;
+  --accent-cyan: #00F0FF;
+  --accent-soft: #5EEAD4;
+  --accent-deep: #005F75;
+  --focus-ring: #00F0FF;
+  --glow-cyan: rgba(0, 240, 255, 0.22);
+  --glow-cyan-strong: rgba(0, 240, 255, 0.42);
+
+  /* Typography Ink */
+  --text-primary: #E6FAFF;
+  --text-secondary: #7FB7C9;
+  --text-muted: #45778A;
+
+  /* Semantics */
+  --shadow-hard: #010508;
+  --alert-yellow: #FFD13B;
+  --alert-danger: #FF5C7C;
+  --status-ok: #2FFFD5;
+
+  /* Geometry */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-pill: 999px;
+
+  /* Typefaces */
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-pixel: 'Silkscreen', 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+button, input, select, textarea {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  outline: none;
+}
+
+button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}

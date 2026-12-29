@@ -1,0 +1,25 @@
+{
+  "name": "micromundos-studio",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Micromundos Studio v3 — Cyan Blueprint Edition. Dual WebGPU (vgpu + WGSL) & WebGL2 procedural background and 3D GPU text studio.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "vgpu:doctor": "vgpu doctor",
+    "vgpu:check": "vgpu check"
+  },
+  "dependencies": {
+    "@vgpu/wgsl": "0.7.1",
+    "lucide": "^1.0.0",
+    "vgpu": "0.7.1"
+  },
+  "devDependencies": {
+    "@webgpu/types": "^0.1.64",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}
