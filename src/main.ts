@@ -78,7 +78,7 @@ function paintSliderFill(el: HTMLInputElement): void {
   const max = parseFloat(el.max) || 100;
   const val = parseFloat(el.value) || 0;
   const pct = max === min ? 0 : ((val - min) / (max - min)) * 100;
-  el.style.background = `linear-gradient(90deg, #00A8C6 0%, #00F0FF ${pct}%, #040F15 ${pct}%, #040F15 100%)`;
+  el.style.background = `linear-gradient(90deg, var(--slider-fill-start) 0%, var(--slider-fill-end) ${pct}%, var(--slider-track) ${pct}%, var(--slider-track) 100%)`;
 }
 
 function setRangeValue(id: string, valId: string, value: number, fmt: (v: number) => string): void {
@@ -102,15 +102,23 @@ function updateTelemetryUI(): void {
   const hdr = state.isHDR ? 'HDR16F' : 'LDR8';
   const comp = state.lastCompileMs === -1 ? 'cache' : `${state.lastCompileMs}ms`;
   const run = state.playing ? `${state.lastFps}fps` : 'PAUSA';
-  telLineEl.textContent = `${tag} · ${hdr} · ${run} · ${comp}`;
+  telLineEl.innerHTML = `${tag}<span class="hide-xs"> · ${hdr} · ${run} · ${comp}</span>`;
   telDotEl.className = `status-dot ${!state.playing ? 'paused' : state.backend === 'webgpu' ? 'webgpu' : ''}`;
   badgeHdrEl.textContent = state.isHDR ? '[ HDR 16F ]' : '[ LDR 8-BIT ]';
   engineActiveEl.textContent = engine ? engine.label : 'OFFLINE';
 }
 
 function updateUndoRedoButtons(): void {
-  (document.getElementById('btn-undo') as HTMLButtonElement).disabled = !history.canUndo;
-  (document.getElementById('btn-redo') as HTMLButtonElement).disabled = !history.canRedo;
+  const canU = history.canUndo;
+  const canR = history.canRedo;
+  (['btn-undo', 'btn-undo-mob'] as const).forEach(id => {
+    const el = document.getElementById(id) as HTMLButtonElement | null;
+    if (el) el.disabled = !canU;
+  });
+  (['btn-redo', 'btn-redo-mob'] as const).forEach(id => {
+    const el = document.getElementById(id) as HTMLButtonElement | null;
+    if (el) el.disabled = !canR;
+  });
 }
 
 function commitChange(immediate = false): void {
@@ -191,9 +199,10 @@ function updateExportBadges(): void {
 function resizeStage(exportMode?: ExportResMode): void {
   const spec = RATIOS[state.ratio];
   const rect = stageMatEl.getBoundingClientRect();
-  const pad = window.innerWidth < 960 ? 22 : 46;
-  const availW = Math.max(120, rect.width - pad);
-  const availH = Math.max(120, rect.height - pad);
+  const padX = window.innerWidth < 960 ? 24 : 48;
+  const padY = window.innerWidth < 600 ? 60 : window.innerWidth < 960 ? 24 : 48;
+  const availW = Math.max(120, rect.width - padX);
+  const availH = Math.max(110, rect.height - padY);
 
   let dispW = availW;
   let dispH = dispW / spec.aspect;
@@ -472,7 +481,9 @@ function syncUIFromState(): void {
 
   // Text
   (document.getElementById('txt-enabled') as HTMLInputElement).checked = state.text.enabled;
-  document.getElementById('btn-toggle-text')!.classList.toggle('active-state', state.text.enabled);
+  const btnTxt = document.getElementById('btn-toggle-text')!;
+  btnTxt.classList.toggle('active-state', state.text.enabled);
+  btnTxt.setAttribute('aria-pressed', String(state.text.enabled));
   (document.getElementById('txt-upper') as HTMLInputElement).checked = state.text.uppercase;
   (document.getElementById('txt-kicker-on') as HTMLInputElement).checked = state.text.kickerEnabled;
   (document.getElementById('txt-title-on') as HTMLInputElement).checked = state.text.titleEnabled;
@@ -672,13 +683,27 @@ importInput.addEventListener('change', async () => {
 const collapsedMap = loadCollapsedCards();
 document.querySelectorAll<HTMLElement>('.spec-card[data-card]').forEach(card => {
   const key = card.dataset.card!;
-  if (collapsedMap[key]) card.classList.add('collapsed');
-  const head = card.querySelector('.spec-card-header')!;
+  const head = card.querySelector('.spec-card-header') as HTMLElement;
+  if (collapsedMap[key]) {
+    card.classList.add('collapsed');
+    head.setAttribute('aria-expanded', 'false');
+  }
+  const toggleCard = () => {
+    card.classList.toggle('collapsed');
+    const isCollapsed = card.classList.contains('collapsed');
+    head.setAttribute('aria-expanded', String(!isCollapsed));
+    collapsedMap[key] = isCollapsed;
+    saveCollapsedCards(collapsedMap);
+  };
   head.addEventListener('click', e => {
     if ((e.target as HTMLElement).closest('button, input, select')) return;
-    card.classList.toggle('collapsed');
-    collapsedMap[key] = card.classList.contains('collapsed');
-    saveCollapsedCards(collapsedMap);
+    toggleCard();
+  });
+  head.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target === head) {
+      e.preventDefault();
+      toggleCard();
+    }
   });
 });
 
@@ -825,7 +850,9 @@ document.getElementById('btn-invert-colors')!.addEventListener('click', () => {
 function toggleTextVisible(): void {
   state.text.enabled = !state.text.enabled;
   (document.getElementById('txt-enabled') as HTMLInputElement).checked = state.text.enabled;
-  document.getElementById('btn-toggle-text')!.classList.toggle('active-state', state.text.enabled);
+  const btnTxt = document.getElementById('btn-toggle-text')!;
+  btnTxt.classList.toggle('active-state', state.text.enabled);
+  btnTxt.setAttribute('aria-pressed', String(state.text.enabled));
   markTextChanged();
   commitChange(true);
 }
@@ -833,7 +860,9 @@ function toggleTextVisible(): void {
 document.getElementById('btn-toggle-text')!.addEventListener('click', toggleTextVisible);
 document.getElementById('txt-enabled')!.addEventListener('change', e => {
   state.text.enabled = (e.target as HTMLInputElement).checked;
-  document.getElementById('btn-toggle-text')!.classList.toggle('active-state', state.text.enabled);
+  const btnTxt = document.getElementById('btn-toggle-text')!;
+  btnTxt.classList.toggle('active-state', state.text.enabled);
+  btnTxt.setAttribute('aria-pressed', String(state.text.enabled));
   markTextChanged();
   commitChange(true);
 });
@@ -927,7 +956,11 @@ compareBtn.addEventListener('pointercancel', endCompare);
 
 // Tabs
 function openTab(tabName: string): void {
-  document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+  document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach(b => {
+    const active = b.dataset.tab === tabName;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', String(active));
+  });
   document.querySelectorAll<HTMLElement>('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `pane-${tabName}`));
 }
 document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab!)));
@@ -937,10 +970,44 @@ document.getElementById('btn-header-export')!.addEventListener('click', () => op
 document.querySelectorAll<HTMLButtonElement>('.ratio-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     state.ratio = btn.dataset.ratio as RatioKey;
-    document.querySelectorAll<HTMLButtonElement>('.ratio-btn').forEach(b => b.classList.toggle('active', b.dataset.ratio === state.ratio));
+    document.querySelectorAll<HTMLButtonElement>('.ratio-btn').forEach(b => {
+      const active = b.dataset.ratio === state.ratio;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
     resizeStage();
     commitChange(true);
   });
+});
+
+// Light / Dark Mint Theme Toggle (persisted)
+const THEME_KEY = 'micromundos_studio_v3_theme';
+const themeBtn = document.getElementById('btn-theme')!;
+let currentTheme: 'light' | 'dark' = 'light';
+
+function applyTheme(theme: 'light' | 'dark', save = true): void {
+  currentTheme = theme;
+  document.documentElement.setAttribute('data-theme', theme);
+  themeBtn.innerHTML = theme === 'dark' ? icons.sun() : icons.moon();
+  themeBtn.setAttribute('aria-pressed', String(theme === 'dark'));
+  themeBtn.title = theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#061411' : '#E6F5EF');
+  document.querySelectorAll<HTMLInputElement>('input[type="range"]').forEach(paintSliderFill);
+  if (save) {
+    try { localStorage.setItem(THEME_KEY, theme); } catch { /* ignore */ }
+  }
+}
+
+try {
+  const saved = localStorage.getItem(THEME_KEY);
+  if (saved === 'dark' || saved === 'light') currentTheme = saved;
+} catch { /* ignore */ }
+applyTheme(currentTheme, false);
+
+themeBtn.addEventListener('click', () => {
+  applyTheme(currentTheme === 'light' ? 'dark' : 'light', true);
+  modals.toast(currentTheme === 'dark' ? 'Modo oscuro activado' : 'Modo claro activado');
 });
 
 // Header actions
@@ -969,20 +1036,19 @@ document.getElementById('btn-full')!.addEventListener('click', toggleFullscreenP
 document.getElementById('btn-exit-full')!.addEventListener('click', toggleFullscreenPreview);
 document.getElementById('btn-shortcuts')!.addEventListener('click', () => modals.toggleShortcuts());
 
-document.getElementById('btn-undo')!.addEventListener('click', () => {
+function doUndo(): void {
   if (history.undo(state)) {
     syncUIFromState();
     modals.toast('Deshecho');
   }
-});
-document.getElementById('btn-redo')!.addEventListener('click', () => {
+}
+function doRedo(): void {
   if (history.redo(state)) {
     syncUIFromState();
     modals.toast('Rehecho');
   }
-});
-
-document.getElementById('btn-surprise')!.addEventListener('click', () => {
+}
+function doSurprise(): void {
   const sh = SHADERS[Math.floor(Math.random() * SHADERS.length)];
   const ts = TEXT_SHADERS[Math.floor(Math.random() * TEXT_SHADERS.length)];
   const modes: HarmonyMode[] = ['analogous', 'complementary', 'triadic', 'monochromatic'];
@@ -995,6 +1061,22 @@ document.getElementById('btn-surprise')!.addEventListener('click', () => {
   syncUIFromState();
   commitChange(true);
   modals.toast(`Surprise: ${sh.name} + ${ts.name}`);
+}
+
+document.getElementById('btn-undo')!.addEventListener('click', doUndo);
+document.getElementById('btn-redo')!.addEventListener('click', doRedo);
+document.getElementById('btn-surprise')!.addEventListener('click', doSurprise);
+document.getElementById('btn-undo-mob')?.addEventListener('click', doUndo);
+document.getElementById('btn-redo-mob')?.addEventListener('click', doRedo);
+document.getElementById('btn-surprise-mob')?.addEventListener('click', doSurprise);
+
+const stageColEl = document.getElementById('stage-column')!;
+document.getElementById('btn-stage-size')?.addEventListener('click', e => {
+  const btn = e.currentTarget as HTMLButtonElement;
+  const tall = stageColEl.classList.toggle('mobile-tall');
+  btn.classList.toggle('active-state', tall);
+  btn.setAttribute('aria-pressed', String(tall));
+  window.setTimeout(() => resizeStage(), 190);
 });
 
 // Keyboard shortcuts

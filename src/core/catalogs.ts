@@ -43,12 +43,12 @@ export const TEXT_SHADERS: TextShaderMeta[] = [
 ];
 
 export const PALETTES: PalettePreset[] = [
+  { name: 'Mint Lab',      bg: '#04120F', c1: '#0B5D4B', c2: '#00C49A', c3: '#7CFFE0' },
   { name: 'Cyan Lab',      bg: '#030A0E', c1: '#074C66', c2: '#00B8D9', c3: '#5EEAD4' },
   { name: 'Spectrum',      bg: '#050508', c1: '#7C3AED', c2: '#EC4899', c3: '#FF6B00' },
   { name: 'Ember',         bg: '#060303', c1: '#991B1B', c2: '#EA580C', c3: '#FBBF24' },
   { name: 'Aurora',        bg: '#040812', c1: '#312E81', c2: '#10B981', c3: '#22D3EE' },
   { name: 'Chrome Acid',   bg: '#05090B', c1: '#155E75', c2: '#06B6D4', c3: '#A3E635' },
-  { name: 'Obsidian Neon', bg: '#04040A', c1: '#1D4ED8', c2: '#D946EF', c3: '#00F0FF' },
   { name: 'Arctic Pearl',  bg: '#081822', c1: '#0E7490', c2: '#67E8F9', c3: '#E0F2FE' },
   { name: 'Mono Ink',      bg: '#060709', c1: '#272C36', c2: '#8A96A8', c3: '#F4F7FC' }
 ];
@@ -87,12 +87,12 @@ export const FONTS: FontMeta[] = [
 
 export const COMBO_PRESETS: ComboPreset[] = [
   {
-    name: 'Cyan Blueprint',
+    name: 'Mint Blueprint',
     tag: 'Cyber Grid · Neón Gas',
-    colors: { bg: '#030A0E', c1: '#074C66', c2: '#00B8D9', c3: '#5EEAD4' },
+    colors: { bg: '#04120F', c1: '#0B5D4B', c2: '#00C49A', c3: '#7CFFE0' },
     data: {
-      shaderId: 'kineticgrid', bloom: 0.72, contrast: 1.12, saturation: 1.15, aberration: 0.16, grain: 0.03,
-      text: { shader: 6, font: 'Orbitron', color: '#E6FAFF', accent: '#00F0FF', kicker: 'BLUEPRINT // V3', title: 'CYAN\nSTUDIO', sub: 'MOTOR DUAL WEBGPU + GL2', shadowMode: 4, protectMode: 1, protectAmount: 0.55 }
+      shaderId: 'kineticgrid', bloom: 0.68, contrast: 1.12, saturation: 1.14, aberration: 0.14, grain: 0.03,
+      text: { shader: 6, font: 'Orbitron', color: '#F2FCF8', accent: '#2AF5C5', kicker: 'STYLEGUIDE // V3', title: 'MINT\nSTUDIO', sub: 'MOTOR DUAL WEBGPU + GL2', shadowMode: 4, protectMode: 1, protectAmount: 0.55 }
     }
   },
   {
